@@ -3,6 +3,20 @@
 App para entrenar con tu hermano o amigos, cada uno a la par. Celular primero, tranquila y simple.
 El sistema visual está en [DISENO.md](DISENO.md).
 
+**Abrirla:** https://pabloagar.github.io/a-la-par/
+
+## Instalarla en el celular
+
+- **iPhone:** ábrela en Safari, toca Compartir y luego "Agregar a inicio".
+- **Android:** ábrela en Chrome, toca el menú (tres puntos) y luego "Instalar app" o "Agregar a la pantalla principal".
+
+Queda con su ícono, se abre a pantalla completa y funciona sin internet.
+
+## Publicar cambios
+
+Cada cambio que se sube a `main` se publica solo (GitHub Actions, `.github/workflows/publicar.yml`).
+La URL y la publishable key de Supabase están como variables del repositorio.
+
 ## Probarla en el computador
 
 ```
@@ -52,7 +66,7 @@ requiere publicarla con https (lo hacemos en la etapa de publicación).
 
 ## Qué viene
 
-- Etapa 4: publicarla con su link para instalarla en los celulares.
+- Ideas futuras: récords personales, vincular la cuenta para cambiar de celular sin perder los grupos.
 
 ## Estructura
 
