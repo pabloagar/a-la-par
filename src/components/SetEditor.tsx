@@ -5,7 +5,17 @@ import { Sheet } from './Sheet'
 import { Stepper } from './Stepper'
 
 /** Corregir el peso o las repeticiones de una serie. */
-export function SetEditor({ set, measure, onClose }: { set: SetLog; measure: Measure; onClose: () => void }) {
+export function SetEditor({
+  set,
+  measure,
+  perDumbbell,
+  onClose
+}: {
+  set: SetLog
+  measure: Measure
+  perDumbbell?: boolean
+  onClose: () => void
+}) {
   const [weight, setWeight] = useState(set.weight)
   const [reps, setReps] = useState(set.reps)
 
@@ -16,7 +26,7 @@ export function SetEditor({ set, measure, onClose }: { set: SetLog; measure: Mea
 
   return (
     <Sheet title={`Serie ${set.index + 1}`} onClose={onClose}>
-      {measure === 'peso' && <Stepper label="Kilos" value={weight} step={2.5} decimals max={999} onChange={setWeight} />}
+      {measure === 'peso' && <Stepper label={perDumbbell ? 'Kilos por mancuerna' : 'Kilos'} value={weight} step={2.5} decimals max={999} onChange={setWeight} />}
       <Stepper
         label={measure === 'tiempo' ? 'Segundos' : 'Repeticiones'}
         value={reps}

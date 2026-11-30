@@ -48,7 +48,7 @@ export async function pushWorkoutProgress(workoutId: string) {
         last_set: done[0]
           ? exercise.measure === 'peso' && !done[0].weight
             ? setText('reps', 0, done[0].reps)
-            : setText(exercise.measure, done[0].weight, done[0].reps)
+            : setText(exercise.measure, done[0].weight, done[0].reps, exercise.perDumbbell)
           : null,
         finished: workout.endedAt !== null,
         updated_at: new Date(done[0]?.doneAt ?? workout.startedAt).toISOString()

@@ -9,15 +9,38 @@ import { Companions } from '../components/Companions'
 import { pushProfile, pushWorkoutProgress } from '../sync/push'
 import { followSharedClock } from '../sync/sharedClock'
 import { ExerciseBlock } from '../components/ExerciseBlock'
+import { FocusView } from '../components/FocusView'
 import { ExercisePicker } from '../components/ExercisePicker'
 import { Sheet } from '../components/Sheet'
 import { TopBar } from '../components/TopBar'
+
+const VIEW_KEY = 'a-la-par:vista'
+type View = 'focus' | 'list'
+
+function loadView(): View {
+  try {
+    return localStorage.getItem(VIEW_KEY) === 'list' ? 'list' : 'focus'
+  } catch {
+    return 'focus'
+  }
+}
 
 export function WorkoutScreen() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
   const [picking, setPicking] = useState(false)
   const [confirmingExit, setConfirmingExit] = useState(false)
+  // Una serie a la vez (por defecto) o todas las series en lista. Se recuerda la elección.
+  const [view, setViewState] = useState<View>(loadView)
+  const setView = (next: View) => {
+    setViewState(next)
+    window.scrollTo(0, 0)
+    try {
+      localStorage.setItem(VIEW_KEY, next)
+    } catch {
+      /* sin almacenamiento: vuelve a la vista por defecto la próxima vez */
+    }
+  }
 
   const data = useLiveQuery(async () => {
     const workout = await db.workouts.get(id)
@@ -65,6 +88,61 @@ export function WorkoutScreen() {
     void pushWorkoutProgress(workout.id)
     void pushProfile()
     navigate(`/entrenamiento/${workout.id}?recien=1`, { replace: true })
+  }
+
+  const sheets = (
+    <>
+      {picking && (
+        <ExercisePicker
+          exclude={workout.exerciseIds}
+          onClose={() => setPicking(false)}
+          onPick={async (exerciseId) => {
+            await addExerciseToWorkout(workout.id, exerciseId)
+            setPicking(false)
+          }}
+        />
+      )}
+
+      {confirmingExit && (
+        <Sheet title="Todavía no marcas ninguna serie" onClose={() => setConfirmingExit(false)}>
+          <p className="quiet">Si sales ahora, este entrenamiento no se guarda en tu historial.</p>
+          <div style={{ marginTop: 24, display: 'grid', gap: 8 }}>
+            <button type="button" className="button" onClick={() => setConfirmingExit(false)}>
+              Seguir entrenando
+            </button>
+            <button
+              type="button"
+              className="link link--quiet"
+              style={{ justifyContent: 'center' }}
+              onClick={async () => {
+                await discardWorkout(workout.id)
+                navigate('/', { replace: true })
+              }}
+            >
+              Salir sin guardar
+            </button>
+          </div>
+        </Sheet>
+      )}
+    </>
+  )
+
+  if (view === 'focus') {
+    return (
+      <main className="page page--sin-nav">
+        <TopBar name={workout.name} to="/" />
+        <FocusView
+          workout={workout}
+          sets={sets!}
+          exercises={exercises!}
+          onAddExercise={() => setPicking(true)}
+          onRemoveExercise={(exerciseId) => removeExerciseFromWorkout(workout.id, exerciseId)}
+          onShowList={() => setView('list')}
+          onFinish={finish}
+        />
+        {sheets}
+      </main>
+    )
   }
 
   return (
@@ -116,38 +194,13 @@ export function WorkoutScreen() {
         </div>
       )}
 
-      {picking && (
-        <ExercisePicker
-          exclude={workout.exerciseIds}
-          onClose={() => setPicking(false)}
-          onPick={async (exerciseId) => {
-            await addExerciseToWorkout(workout.id, exerciseId)
-            setPicking(false)
-          }}
-        />
-      )}
+      <div className="view-switch">
+        <button type="button" className="link link--quiet" onClick={() => setView('focus')}>
+          Ver una serie a la vez
+        </button>
+      </div>
 
-      {confirmingExit && (
-        <Sheet title="Todavía no marcas ninguna serie" onClose={() => setConfirmingExit(false)}>
-          <p className="quiet">Si sales ahora, este entrenamiento no se guarda en tu historial.</p>
-          <div style={{ marginTop: 24, display: 'grid', gap: 8 }}>
-            <button type="button" className="button" onClick={() => setConfirmingExit(false)}>
-              Seguir entrenando
-            </button>
-            <button
-              type="button"
-              className="link link--quiet"
-              style={{ justifyContent: 'center' }}
-              onClick={async () => {
-                await discardWorkout(workout.id)
-                navigate('/', { replace: true })
-              }}
-            >
-              Salir sin guardar
-            </button>
-          </div>
-        </Sheet>
-      )}
+      {sheets}
     </main>
   )
 }

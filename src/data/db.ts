@@ -14,6 +14,10 @@ export interface Exercise {
   name: string
   measure: Measure
   createdAt: number
+  /** Con mancuernas: el peso anotado es el de cada una ("7,5 kg c/u"). */
+  perDumbbell?: boolean
+  /** Link a un video que muestra cómo se hace (opcional). */
+  video?: string
 }
 
 export interface RoutineItem {
@@ -108,6 +112,19 @@ db.version(1).stores({
   goals: 'id'
 })
 
+/** Los ejercicios con mancuernas de la lista inicial: el peso se anota por mancuerna. */
+const DUMBBELL_IDS = [
+  'base-press-inclinado-con-mancuernas',
+  'base-aperturas',
+  'base-elevaciones-laterales',
+  'base-remo-con-mancuerna',
+  'base-curl-martillo'
+]
+
+db.version(2)
+  .stores({})
+  .upgrade((tx) => tx.table('exercises').where('id').anyOf(DUMBBELL_IDS).modify({ perDumbbell: true }))
+
 export const newId = () => crypto.randomUUID()
 
 const STARTER: Array<[string, Measure]> = [
@@ -148,6 +165,9 @@ export async function seedIfEmpty() {
   // Ids fijos: si esto corre dos veces a la vez, no se duplican los ejercicios.
   const slug = (name: string) => name.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, '-')
   await db.exercises.bulkPut(
-    STARTER.map(([name, measure], i) => ({ id: `base-${slug(name)}`, name, measure, createdAt: now + i }))
+    STARTER.map(([name, measure], i) => {
+      const id = `base-${slug(name)}`
+      return { id, name, measure, createdAt: now + i, ...(DUMBBELL_IDS.includes(id) ? { perDumbbell: true } : {}) }
+    })
   )
 }

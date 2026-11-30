@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import type { Exercise, SetLog } from '../data/db'
 import { addSet, toggleSet } from '../data/actions'
 import { setParts } from '../lib/format'
 import { CheckIcon } from './Icons'
 import { SetEditor } from './SetEditor'
-import { Sheet } from './Sheet'
+import { ExerciseOptions } from './ExerciseOptions'
+import { useLastTime } from '../lib/useLastTime'
 
 interface Props {
   workoutId: string
@@ -20,6 +20,7 @@ export function ExerciseBlock({ workoutId, exercise, sets, onRemove }: Props) {
   const [options, setOptions] = useState(false)
   const ordered = [...sets].sort((a, b) => a.index - b.index)
   const firstTime = exercise.measure === 'peso' && ordered.length > 0 && ordered.every((s) => !s.weight && !s.done)
+  const lastTime = useLastTime(exercise, workoutId)
 
   return (
     <section className="exercise" aria-label={exercise.name}>
@@ -29,9 +30,10 @@ export function ExerciseBlock({ workoutId, exercise, sets, onRemove }: Props) {
         </button>
       </h2>
       {firstTime && <p className="exercise__hint">Toca una serie para poner el peso. La próxima vez ya vendrá anotado.</p>}
+      {!firstTime && lastTime && <p className="exercise__hint">{lastTime}</p>}
       <div>
         {ordered.map((set, i) => {
-          const { numbers, unit } = setParts(exercise.measure, set.weight, set.reps)
+          const { numbers, unit } = setParts(exercise.measure, set.weight, set.reps, exercise.perDumbbell)
           return (
             <div key={set.id} className={`set${set.done ? ' set--done' : ''}`}>
               <button type="button" className="set__value" onClick={() => setEditing(set)} aria-label={`Corregir serie ${i + 1}`}>
@@ -58,32 +60,12 @@ export function ExerciseBlock({ workoutId, exercise, sets, onRemove }: Props) {
           Agregar serie
         </button>
       </div>
-      {options && (
-        <Sheet title={exercise.name} onClose={() => setOptions(false)}>
-          <div style={{ display: 'grid', gap: 8 }}>
-            <Link to={`/ejercicio/${exercise.id}`} className="button button--soft">
-              Ver cómo has avanzado
-            </Link>
-            {onRemove && (
-              <button
-                type="button"
-                className="link link--quiet"
-                style={{ justifyContent: 'center' }}
-                onClick={() => {
-                  setOptions(false)
-                  onRemove()
-                }}
-              >
-                Quitar de este entrenamiento
-              </button>
-            )}
-          </div>
-        </Sheet>
-      )}
+      {options && <ExerciseOptions exercise={exercise} onRemove={onRemove} onClose={() => setOptions(false)} />}
       {editing && (
         <SetEditor
           set={{ ...editing, index: ordered.findIndex((s) => s.id === editing.id) }}
           measure={exercise.measure}
+          perDumbbell={exercise.perDumbbell}
           onClose={() => setEditing(null)}
         />
       )}

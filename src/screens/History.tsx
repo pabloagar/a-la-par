@@ -165,7 +165,7 @@ export function ExerciseProgress() {
               <li key={p.date}>
                 <div className="item">
                   <span className="item__main">
-                    <span className="item__title">{setText(exercise.measure, p.weight, p.reps)}</span>
+                    <span className="item__title">{setText(exercise.measure, p.weight, p.reps, exercise.perDumbbell)}</span>
                     <span className="item__meta">{formatShortDate(p.date)}</span>
                   </span>
                 </div>

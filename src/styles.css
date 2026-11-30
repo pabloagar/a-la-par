@@ -478,6 +478,8 @@ button {
 .clock__ring {
   position: absolute;
   inset: 0;
+  width: 100%;
+  height: 100%;
   transform: rotate(-90deg);
 }
 
@@ -528,6 +530,15 @@ button {
   justify-content: center;
   min-height: 48px;
   margin-top: 8px;
+}
+
+.clock--compact .clock__face {
+  width: 184px;
+  height: 184px;
+}
+
+.clock--compact .clock__digits {
+  font-size: 54px;
 }
 
 .clock__shared {
@@ -763,6 +774,10 @@ button {
   background: var(--niebla);
 }
 
+.sheet .button--soft {
+  background: var(--niebla);
+}
+
 @keyframes fade {
   from {
     opacity: 0;
@@ -951,4 +966,176 @@ button {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ---------- Una serie a la vez ---------- */
+
+.focus {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - env(safe-area-inset-top) - 140px);
+}
+
+.focus__crumb {
+  color: var(--piedra);
+  font-size: 15px;
+  margin: 0;
+}
+
+.focus__title {
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 30px;
+  line-height: 1.15;
+  margin: 4px 0 0;
+}
+
+.focus__title-button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+}
+
+.focus__links {
+  display: flex;
+  gap: 20px;
+}
+
+.focus__progress {
+  margin-top: 20px;
+}
+
+.focus__progress-label {
+  font-weight: 500;
+}
+
+.segments {
+  display: flex;
+  gap: 4px;
+  margin-top: 8px;
+}
+
+.segments__part {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--linea);
+}
+
+.segments__part--done {
+  background: var(--musgo);
+}
+
+.segments__part--now {
+  background: var(--lago);
+}
+
+.focus__numbers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.focus__number {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 116px;
+  padding: 16px 18px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--agua);
+  text-align: left;
+}
+
+.focus__number--empty {
+  box-shadow: inset 0 0 0 2px var(--lago);
+}
+
+.focus__value {
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: 48px;
+  line-height: 1.05;
+}
+
+.focus__value small {
+  font-size: 17px;
+  font-weight: 400;
+  color: var(--piedra);
+  margin-left: 4px;
+}
+
+.focus__caption {
+  color: var(--piedra);
+  font-size: 15px;
+}
+
+.focus__hint {
+  color: var(--piedra);
+  font-size: 15px;
+  margin: 10px 0 0;
+}
+
+.focus__spacer {
+  flex: 1;
+  min-height: 20px;
+}
+
+.focus__actions {
+  display: grid;
+  gap: 4px;
+}
+
+.focus__secondary {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+}
+
+.focus__done-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--piedra);
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+
+.focus__done-mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--musgo);
+  color: var(--sobre-lago);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.focus__done-mark svg {
+  width: 14px;
+  height: 14px;
+}
+
+.focus__next {
+  text-align: center;
+  color: var(--piedra);
+  margin: 4px 0 0;
+}
+
+.focus__next strong {
+  display: block;
+  color: var(--pizarra);
+  font-weight: 500;
+}
+
+.view-switch {
+  display: flex;
+  justify-content: center;
+  margin-top: 8px;
 }

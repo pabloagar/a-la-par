@@ -10,7 +10,19 @@ const R = 110
 const CIRCUMFERENCE = 2 * Math.PI * R
 
 /** El reloj del entrenamiento: números grandes dentro de un anillo que se llena lento. */
-export function ClockFace({ workout }: { workout: Workout }) {
+export function ClockFace({
+  workout,
+  compact = false,
+  showControls = true,
+  label: labelOverride
+}: {
+  workout: Workout
+  /** Más chico, para el modo una serie a la vez. */
+  compact?: boolean
+  showControls?: boolean
+  /** Texto bajo los números en vez del de siempre (por ejemplo, qué viene después). */
+  label?: string
+}) {
   const { clock, clockState } = workout
   const now = useNow(clockState.status === 'running')
   const view = viewClock(clock, clockState, now)
@@ -44,12 +56,12 @@ export function ClockFace({ workout }: { workout: Workout }) {
   }, [])
 
   const isPause = view.phase === 'pause'
-  const label = shared && clock.kind === 'rest' && clockState.status === 'idle' ? 'descanso para todos' : view.label
+  const label = labelOverride ?? (shared && clock.kind === 'rest' && clockState.status === 'idle' ? 'descanso para todos' : view.label)
   const digits = formatClock(view.seconds)
 
   return (
     <>
-      <section className={`clock${isPause ? ' clock--pause' : ''}`} aria-label="Reloj">
+      <section className={`clock${isPause ? ' clock--pause' : ''}${compact ? ' clock--compact' : ''}`} aria-label="Reloj">
         <div className="clock__face" ref={faceRef}>
           <svg className="clock__ring" viewBox="0 0 232 232" aria-hidden>
             <circle className="clock__track" cx="116" cy="116" r={R} />
@@ -70,8 +82,8 @@ export function ClockFace({ workout }: { workout: Workout }) {
             <div className="clock__label">{label}</div>
           </div>
         </div>
-        <div className="clock__controls">{controls(clock.kind, clockState, view.finished, save, shared)}</div>
-        {shared && <p className="quiet small clock__shared">Reloj compartido: lo que hagas aquí cambia para todos.</p>}
+        {showControls && <div className="clock__controls">{controls(clock.kind, clockState, view.finished, save, shared)}</div>}
+        {shared && showControls && <p className="quiet small clock__shared">Reloj compartido: lo que hagas aquí cambia para todos.</p>}
       </section>
 
       <div
@@ -116,4 +128,11 @@ function controls(
   if (state.status === 'idle') return [button('Empezar', startClock)]
   if (state.status === 'running') return [button('Pausar', () => pauseClock(state))]
   return [button('Seguir', () => resumeClock(state)), button('Reiniciar', idleClock, true)]
+}
+
+/** Cambiar el reloj desde otra parte de la pantalla (por ejemplo "Saltar descanso"), también para el grupo. */
+export function saveClock(workout: Workout, next: ClockState) {
+  primeAudio()
+  void setClockState(workout.id, next)
+  if (workout.sharedClock && workout.groupSessionId) void pushSharedClock(workout.groupSessionId, next).catch(() => undefined)
 }

@@ -10,10 +10,14 @@ export async function saveGoal(perWeek: number) {
   await db.goals.put({ id: 'weekly', perWeek, createdAt: Date.now() })
 }
 
-export async function createExercise(name: string, measure: Measure) {
+export async function createExercise(name: string, measure: Measure, perDumbbell = false) {
   const id = newId()
-  await db.exercises.add({ id, name: name.trim(), measure, createdAt: Date.now() })
+  await db.exercises.add({ id, name: name.trim(), measure, createdAt: Date.now(), ...(perDumbbell ? { perDumbbell } : {}) })
   return id
+}
+
+export async function updateExercise(id: string, changes: { name: string; perDumbbell: boolean; video: string }) {
+  await db.exercises.update(id, { name: changes.name.trim(), perDumbbell: changes.perDumbbell, video: changes.video.trim() })
 }
 
 export async function saveRoutine(routine: Omit<Routine, 'updatedAt'>) {
@@ -60,16 +64,16 @@ async function prefilledSets(workoutId: string, exerciseId: string, count: numbe
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
 
 /** El ejercicio de este celular con ese nombre; si no existe, lo crea (viene de una rutina del grupo). */
-export async function localExerciseId(name: string, measure: Measure) {
+export async function localExerciseId(name: string, measure: Measure, perDumbbell = false) {
   const all = await db.exercises.toArray()
   const found = all.find((e) => normalize(e.name) === normalize(name))
-  return found ? found.id : createExercise(name, measure)
+  return found ? found.id : createExercise(name, measure, perDumbbell)
 }
 
-export async function toLocalItems(items: Array<{ name: string; measure: Measure; sets: number; reps: number }>) {
+export async function toLocalItems(items: Array<{ name: string; measure: Measure; sets: number; reps: number; perDumbbell?: boolean }>) {
   const result: RoutineItem[] = []
   for (const item of items) {
-    result.push({ exerciseId: await localExerciseId(item.name, item.measure), sets: item.sets, reps: item.reps })
+    result.push({ exerciseId: await localExerciseId(item.name, item.measure, item.perDumbbell), sets: item.sets, reps: item.reps })
   }
   return result
 }
@@ -78,7 +82,9 @@ export async function toSharedItems(items: RoutineItem[]) {
   const exercises = new Map((await db.exercises.toArray()).map((e) => [e.id, e]))
   return items.flatMap((item) => {
     const exercise = exercises.get(item.exerciseId)
-    return exercise ? [{ name: exercise.name, measure: exercise.measure, sets: item.sets, reps: item.reps }] : []
+    return exercise
+      ? [{ name: exercise.name, measure: exercise.measure, sets: item.sets, reps: item.reps, ...(exercise.perDumbbell ? { perDumbbell: true } : {}) }]
+      : []
   })
 }
 

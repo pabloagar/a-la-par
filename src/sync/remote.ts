@@ -16,6 +16,7 @@ export interface GroupItem {
   measure: Measure
   sets: number
   reps: number
+  perDumbbell?: boolean
 }
 
 export interface Member {

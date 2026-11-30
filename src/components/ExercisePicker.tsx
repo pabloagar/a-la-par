@@ -4,10 +4,11 @@ import { db, type Measure } from '../data/db'
 import { createExercise } from '../data/actions'
 import { Sheet } from './Sheet'
 
-const MEASURES: Array<[Measure, string, string]> = [
-  ['peso', 'Con peso', 'kilos y repeticiones'],
-  ['reps', 'Sin peso', 'sólo repeticiones'],
-  ['tiempo', 'Por tiempo', 'segundos']
+const MEASURES: Array<[Measure, boolean, string, string]> = [
+  ['peso', false, 'Con peso', 'barra o máquina: kilos y repeticiones'],
+  ['peso', true, 'Con mancuernas', 'anotas el peso de cada mancuerna'],
+  ['reps', false, 'Sin peso', 'sólo repeticiones'],
+  ['tiempo', false, 'Por tiempo', 'segundos']
 ]
 
 const normalize = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim()
@@ -36,12 +37,12 @@ export function ExercisePicker({
     return (
       <Sheet title={`¿Cómo se mide ${query.trim()}?`} onClose={onClose}>
         <ul className="list">
-          {MEASURES.map(([measure, title, detail]) => (
-            <li key={measure}>
+          {MEASURES.map(([measure, perDumbbell, title, detail]) => (
+            <li key={title}>
               <button
                 type="button"
                 className="item"
-                onClick={async () => onPick(await createExercise(query, measure))}
+                onClick={async () => onPick(await createExercise(query, measure, perDumbbell))}
               >
                 <span className="item__main">
                   <span className="item__title">{title}</span>
